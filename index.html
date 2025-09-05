@@ -1,61 +1,242 @@
-menu = {
-    "americano": 30000,
-    "espresso": 35000,
-    "drip coffee": 35000,
-    "Mango Smoothie": 40000,
-    "lemonade": 40000,
-    "milktea": 35000,
-    "matcha-latte": 45000,
-    "choco-latte" : 45000
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Coffee Shop POS</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      background: #f4f4f9;
+      display: flex;
+      height: 100vh;
+    }
+    /* Menu + Cart layout */
+    .container {
+      display: flex;
+      width: 100%;
+    }
+    .menu, .cart {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .menu {
+      border-right: 2px solid #ddd;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .item {
+      background: #fff;
+      margin: 10px 0;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .item-info {
+      flex: 1;
+    }
+    .item h3 {
+      margin: 0 0 5px;
+      color: #444;
+    }
+    .item span {
+      color: #888;
+    }
+    input {
+      width: 60px;
+      padding: 5px;
+      margin-right: 10px;
+      text-align: center;
+    }
+    .btn {
+      padding: 6px 12px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #45a049;
+    }
+    /* Cart */
+    .cart {
+      background: #fafafa;
+    }
+    .cart h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .cart ul {
+      list-style: none;
+      padding: 0;
+    }
+    .cart li {
+      background: #fff;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .total {
+      margin-top: 15px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .pay-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      font-size: 18px;
+      background: #2196F3;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .pay-btn:hover {
+      background: #1976D2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- MENU -->
+    <div class="menu">
+      <h1>☕ MENU</h1>
+      <div id="menuList"></div>
+    </div>
+
+    <!-- CART -->
+    <div class="cart">
+      <h2>🛒 Giỏ Hàng</h2>
+      <ul id="cartList"></ul>
+      <div id="totalBox" class="total">Total: 0 VND</div>
+      <button class="pay-btn" onclick="checkout()">Thanh toán</button>
+    </div>
+  </div>
+
+  <script>
+    const menu = {
+      "Americano": 30000,
+      "Espresso": 35000,
+      "Drip Coffee": 35000,
+      "Mango Smoothie": 40000,
+      "Lemonade": 40000,
+      "Milk Tea": 35000,
+      "Matcha Latte": 45000,
+      "Choco Latte": 45000
+    };
+
+    let cart = {};
+
+    // Render menu
+    const menuList = document.getElementById("menuList");
+    Object.entries(menu).forEach(([name, price]) => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <div class="item-info">
+          <h3>${name}</h3>
+          <span>${price.toLocaleString()} VND</span>
+        </div>
+        <div>
+          <input type="number" id="amt-${name}" min="1" max="50" value="1">
+          <button class="btn" onclick="addToCart('${name}')">Add</button>
+        </div>
+      `;
+      menuList.appendChild(div);
+    });
+
+    // Add to cart
+    function addToCart(item) {
+      const amount = parseInt(document.getElementById(`amt-${item}`).value);
+      if (amount <= 0 || amount > 50) {
+        alert("⚠️ Không hỗ trợ > 50 cup hoặc <= 0 cup!");
+        return;
+      }
+      if (!cart[item]) cart[item] = 0;
+      cart[item] += amount;
+      updateCart();
+    }
+
+    // Update cart UI
+    function updateCart() {
+      const cartList = document.getElementById("cartList");
+      cartList.innerHTML = "";
+      let total = 0;
+
+      for (let [item, qty] of Object.entries(cart)) {
+        const price = menu[item];
+        const subtotal = price * qty;
+        total += subtotal;
+        const li = document.createElement("li");
+        li.innerHTML = `${item} x ${qty} <b>${subtotal.toLocaleString()} VND</b>`;
+        cartList.appendChild(li);
+      }
+
+      document.getElementById("totalBox").innerText = "Total: " + total.toLocaleString() + " VND";
+    }
+
+// Checkout
+function checkout() {
+  let total = 0;
+  for (let [item, qty] of Object.entries(cart)) {
+    total += menu[item] * qty;
+  }
+
+  // Xóa hóa đơn cũ nếu có
+  const oldBill = document.getElementById("billBox");
+  if (oldBill) oldBill.remove();
+
+  const billDiv = document.createElement("div");
+  billDiv.id = "billBox";
+  billDiv.style.marginTop = "15px";
+  billDiv.style.padding = "15px";
+  billDiv.style.background = "#fff";
+  billDiv.style.borderRadius = "10px";
+  billDiv.style.border = "1px solid #ddd";
+
+  if (total === 0) {
+    billDiv.innerHTML = "<p>🖐 Giỏ hàng trống. Bai bai bai!</p>";
+    document.querySelector(".cart").appendChild(billDiv);
+    return;
+  }
+
+  let discount = 0;
+  if (total >= 100000 && total < 200000) discount = 5;
+  else if (total >= 200000 && total < 500000) discount = 10;
+  else if (total >= 500000) discount = 15;
+
+  let html = "<h3>🧾 Hóa đơn của bạn</h3><ul>";
+  for (let [item, qty] of Object.entries(cart)) {
+    html += `<li>${item}: ${menu[item].toLocaleString()} x ${qty} = ${(menu[item] * qty).toLocaleString()} VND</li>`;
+  }
+  html += "</ul>";
+
+  if (discount > 0) {
+    const discountedTotal = Math.floor(total * (100 - discount) / 100);
+    html += `<p><b>Giảm giá:</b> ${discount}%</p>`;
+    html += `<p><b>Tổng cộng:</b> ${discountedTotal.toLocaleString()} VND</p>`;
+  } else {
+    html += `<p><b>Tổng cộng:</b> ${total.toLocaleString()} VND</p>`;
+  }
+
+  billDiv.innerHTML = html;
+  document.querySelector(".cart").appendChild(billDiv);
 }
 
-price = []
-bill = []
-
-while True:
-    print("MENU ")
-    for i, (mon, gia) in enumerate(menu.items(), 1):
-        print(i," - ", mon, gia)
-    print("0  -  exit or pay")
-    number = int(input("\nenter your number: "))
-    if number < 0 or number > len(menu):
-        break
-    elif number == 0:
-        if sum(price) == 0:
-            print("bai bai bai")
-        elif 0 > sum(price) < 100000:
-            print("-----hoa don-----")
-            for i in bill:
-                print(i)
-            print("total: ",int(sum(price)))
-        elif sum(price) >= 100000 and sum(price) < 200000:
-            print("-----hoa don duoc giam 5%-----")
-            for i in bill:
-                print(i)
-            print("Discount 5%")
-            print("total: ",int(sum(price)*(95/100)))
-        elif sum(price) >= 200000 and sum(price) < 500000:
-            print("-----hoa don duoc giam 10%-----")
-            for i in bill:
-                print(i)
-            print("Discount 10%")
-            print("total: ",int(sum(price)*(90/100)))
-        elif sum(price) >= 500000:
-            print("-----hoa don duoc giam 15%-----")
-            for i in bill:
-                print(i)
-            print("Discount 15%")    
-            print("total: ",int(sum(price)*(85/100)))
-        break
-    else:
-        item_name = list(menu.keys())[number - 1]
-        item_value = menu[item_name]
-        print("\nban da mua", item_name)
-        amount = int(input("\nenter your amount: "))
-        if amount == 0 or amount > 50:
-            print("\nchung toi khong ho tro > 50 cup or < 0 cup, vui long chon lai")
-        else:
-            print("ban da mua", amount, item_name)
-            price.append(item_value * amount)
-            bill.append(f"{item_value} x {amount} = {item_value * amount}")
-
+  </script>
+</body>
+</html>
