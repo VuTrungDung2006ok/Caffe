@@ -1,0 +1,61 @@
+menu = {
+    "americano": 30000,
+    "espresso": 35000,
+    "drip coffee": 35000,
+    "Mango Smoothie": 40000,
+    "lemonade": 40000,
+    "milktea": 35000,
+    "matcha-latte": 45000,
+    "choco-latte" : 45000
+}
+
+price = []
+bill = []
+
+while True:
+    print("MENU ")
+    for i, (mon, gia) in enumerate(menu.items(), 1):
+        print(i," - ", mon, gia)
+    print("0  -  exit or pay")
+    number = int(input("\nenter your number: "))
+    if number < 0 or number > len(menu):
+        break
+    elif number == 0:
+        if sum(price) == 0:
+            print("bai bai bai")
+        elif 0 > sum(price) < 100000:
+            print("-----hoa don-----")
+            for i in bill:
+                print(i)
+            print("total: ",int(sum(price)))
+        elif sum(price) >= 100000 and sum(price) < 200000:
+            print("-----hoa don duoc giam 5%-----")
+            for i in bill:
+                print(i)
+            print("Discount 5%")
+            print("total: ",int(sum(price)*(95/100)))
+        elif sum(price) >= 200000 and sum(price) < 500000:
+            print("-----hoa don duoc giam 10%-----")
+            for i in bill:
+                print(i)
+            print("Discount 10%")
+            print("total: ",int(sum(price)*(90/100)))
+        elif sum(price) >= 500000:
+            print("-----hoa don duoc giam 15%-----")
+            for i in bill:
+                print(i)
+            print("Discount 15%")    
+            print("total: ",int(sum(price)*(85/100)))
+        break
+    else:
+        item_name = list(menu.keys())[number - 1]
+        item_value = menu[item_name]
+        print("\nban da mua", item_name)
+        amount = int(input("\nenter your amount: "))
+        if amount == 0 or amount > 50:
+            print("\nchung toi khong ho tro > 50 cup or < 0 cup, vui long chon lai")
+        else:
+            print("ban da mua", amount, item_name)
+            price.append(item_value * amount)
+            bill.append(f"{item_value} x {amount} = {item_value * amount}")
+
